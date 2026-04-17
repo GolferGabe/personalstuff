@@ -1,0 +1,384 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+
+  .hero {
+    background: #0a0a0f;
+    border-radius: var(--border-radius-lg);
+    padding: 2.5rem 2rem 2rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-title {
+    font-size: 28px;
+    font-weight: 500;
+    color: #fff;
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+  }
+  .hero-sub {
+    font-size: 14px;
+    color: #888;
+    margin-bottom: 2rem;
+  }
+  .flame-badge {
+    display: inline-block;
+    background: #E85D24;
+    color: #FCDE5A;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+    letter-spacing: 0.05em;
+  }
+
+  .nozzle-canvas {
+    width: 100%;
+    height: 160px;
+    position: relative;
+    margin-bottom: 1rem;
+  }
+  .nozzle-canvas canvas { width: 100%; height: 100%; }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .stat-card {
+    background: var(--color-background-secondary);
+    border-radius: var(--border-radius-md);
+    padding: 0.875rem 1rem;
+    border: 0.5px solid var(--color-border-tertiary);
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .stat-value {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    line-height: 1;
+  }
+  .stat-unit {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    margin-top: 2px;
+  }
+  .stat-value.highlight { color: #E85D24; }
+
+  .slider-section {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .slider-name { font-size: 14px; color: var(--color-text-primary); font-weight: 500; }
+  .slider-val { font-size: 14px; color: var(--color-text-secondary); font-family: var(--font-mono); }
+  input[type=range] { width: 100%; }
+
+  .explainer-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .exp-card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 1rem;
+  }
+  .exp-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    font-size: 16px;
+  }
+  .exp-card h3 { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+  .exp-card p { font-size: 12px; color: var(--color-text-secondary); line-height: 1.5; }
+
+  .analogy-bar {
+    background: var(--color-background-secondary);
+    border-radius: var(--border-radius-lg);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    border: 0.5px solid var(--color-border-tertiary);
+  }
+  .analogy-title { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .analogy-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .analogy-row:last-child { margin-bottom: 0; }
+  .a-label { font-size: 13px; color: var(--color-text-secondary); min-width: 80px; }
+  .a-bar-wrap { flex: 1; height: 8px; background: var(--color-border-tertiary); border-radius: 4px; overflow: hidden; }
+  .a-bar { height: 100%; border-radius: 4px; transition: width 0.4s; }
+  .a-val { font-size: 13px; font-weight: 500; min-width: 50px; text-align: right; color: var(--color-text-primary); font-family: var(--font-mono); }
+
+  .verdict {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .verdict-text { font-size: 14px; color: var(--color-text-primary); line-height: 1.6; }
+  .verdict-text strong { font-weight: 500; color: #E85D24; }
+
+  .ask-btn {
+    width: 100%;
+    padding: 10px;
+    font-size: 14px;
+    border-radius: var(--border-radius-md);
+    cursor: pointer;
+    border: 0.5px solid var(--color-border-secondary);
+    background: transparent;
+    color: var(--color-text-primary);
+    text-align: left;
+  }
+  .ask-btn:hover { background: var(--color-background-secondary); }
+</style>
+
+<h2 class="sr-only">Interactive explainer: how Shinra's fire force propulsion works using nozzle physics</h2>
+
+<div class="hero">
+  <div class="flame-badge">Fire Force — real physics</div>
+  <div class="hero-title">Why compressing flame<br>creates insane speed</div>
+  <div class="hero-sub">Adjust the sliders to see how Shinra controls his thrust</div>
+  <canvas id="heroCanvas" style="width:100%;height:120px;display:block;margin-top:1rem;border-radius:8px;"></canvas>
+</div>
+
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="stat-label">Inlet velocity</div>
+    <div class="stat-value">10</div>
+    <div class="stat-unit">units/s — slow</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Exit velocity</div>
+    <div class="stat-value highlight" id="v2-stat">103.6</div>
+    <div class="stat-unit">units/s — fast</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Speed-up factor</div>
+    <div class="stat-value highlight" id="mult-stat">10.4x</div>
+    <div class="stat-unit">vs inlet</div>
+  </div>
+</div>
+
+<div class="slider-section">
+  <div class="slider-label">
+    <span class="slider-name">Compression strength (P₁)</span>
+    <span class="slider-val" id="p1-val">P₁ = 10</span>
+  </div>
+  <input type="range" min="2" max="30" step="1" value="10" id="p1-slider">
+  <div style="font-size:12px;color:var(--color-text-secondary);margin-top:6px;">How hard Shinra compresses the flame inside his body</div>
+</div>
+
+<div class="slider-section">
+  <div class="slider-label">
+    <span class="slider-name">Foot opening size (A₂)</span>
+    <span class="slider-val" id="a2-val">A₂ = 5</span>
+  </div>
+  <input type="range" min="1" max="9" step="1" value="5" id="a2-slider">
+  <div style="font-size:12px;color:var(--color-text-secondary);margin-top:6px;">How wide the exit at his foot is — smaller = more focused jet</div>
+</div>
+
+<div class="analogy-bar">
+  <div class="analogy-title">Velocity comparison</div>
+  <div class="analogy-row">
+    <span class="a-label">Inside body</span>
+    <div class="a-bar-wrap"><div class="a-bar" id="bar-in" style="width:5%;background:#378ADD;"></div></div>
+    <span class="a-val">10</span>
+  </div>
+  <div class="analogy-row">
+    <span class="a-label">Exit jet</span>
+    <div class="a-bar-wrap"><div class="a-bar" id="bar-out" style="width:52%;background:#E85D24;"></div></div>
+    <span class="a-val" id="bar-out-val">103.6</span>
+  </div>
+  <div class="analogy-row">
+    <span class="a-label">Atmosphere</span>
+    <div class="a-bar-wrap"><div class="a-bar" style="width:1%;background:#888780;"></div></div>
+    <span class="a-val">~0</span>
+  </div>
+</div>
+
+<div class="explainer-cards">
+  <div class="exp-card">
+    <div class="exp-icon" style="background:#FAEEDA;">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="#BA7517" stroke-width="1.5"/><path d="M8 5v3l2 2" stroke="#BA7517" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </div>
+    <h3>High pressure inlet</h3>
+    <p>Flame is compressed inside Shinra's body. Lots of energy stored, slow movement — like a coiled spring.</p>
+  </div>
+  <div class="exp-card">
+    <div class="exp-icon" style="background:#FAECE7;">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 8h12M10 4l4 4-4 4" stroke="#993C1D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <h3>Narrowing foot</h3>
+    <p>His foot is a smaller opening. Everything that was spread out gets squeezed through a tiny hole — it has to go faster.</p>
+  </div>
+  <div class="exp-card">
+    <div class="exp-icon" style="background:#E1F5EE;">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 8h8M8 4l6 4-6 4" stroke="#0F6E56" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <h3>Low pressure exit</h3>
+    <p>Open air doesn't push back hard. That pressure difference is what makes the jet fly out so fast.</p>
+  </div>
+</div>
+
+<div class="verdict">
+  <div class="verdict-text" id="verdict-text">
+    With P₁ = 10 and A₂ = 5, the flame exits at <strong id="v-speed">103.6 units/s</strong> — that's <strong id="v-mult">10.4×</strong> faster than it entered. The atmosphere at P₂ = 1 isn't pushing back hard, so all that stored pressure converts directly into speed. Same physics as a rocket nozzle.
+  </div>
+</div>
+
+<button class="ask-btn" onclick="sendPrompt('Can you explain the isentropic temperature change in the Shinra nozzle problem?')">
+  Why does the temperature change too? ↗
+</button>
+
+<script>
+const gamma = 1.4;
+const T1 = 250, V1 = 10, A1 = 10, P2 = 1;
+
+function compute(P1, A2) {
+  const ratio = Math.pow(P2 / P1, (gamma - 1) / gamma);
+  const T2 = T1 * ratio;
+  const V2 = (T2 / P2) * (A1 * V1 * (P1 / T1)) / (A2 * V1) * V1;
+  const direct = (T2 / P2) * (4 / 5) * (P1 / T1) * T1;
+  return Math.max(0, direct);
+}
+
+function update() {
+  const P1 = parseInt(document.getElementById('p1-slider').value);
+  const A2 = parseInt(document.getElementById('a2-slider').value);
+
+  document.getElementById('p1-val').textContent = 'P₁ = ' + P1;
+  document.getElementById('a2-val').textContent = 'A₂ = ' + A2;
+
+  const ratio = Math.pow(P2 / P1, (gamma - 1) / gamma);
+  const T2 = T1 * ratio;
+  const V2 = (T2 / P2) * (A1 / A2) * (P1 / T1) * V1;
+
+  const v2r = Math.round(V2 * 10) / 10;
+  const mult = Math.round(V2 / V1 * 10) / 10;
+
+  document.getElementById('v2-stat').textContent = v2r.toFixed(1);
+  document.getElementById('mult-stat').textContent = mult.toFixed(1) + 'x';
+  document.getElementById('bar-out-val').textContent = v2r.toFixed(1);
+
+  const maxV = 300;
+  const pct = Math.min(100, (V2 / maxV) * 100);
+  document.getElementById('bar-out').style.width = pct + '%';
+  document.getElementById('bar-in').style.width = (10 / maxV * 100) + '%';
+
+  document.getElementById('v-speed').textContent = v2r.toFixed(1) + ' units/s';
+  document.getElementById('v-mult').textContent = mult.toFixed(1) + '×';
+  document.getElementById('verdict-text').innerHTML =
+    'With P₁ = ' + P1 + ' and A₂ = ' + A2 + ', the flame exits at <strong style="color:#E85D24">' + v2r.toFixed(1) + ' units/s</strong> — that\'s <strong style="color:#E85D24">' + mult.toFixed(1) + '×</strong> faster than it entered. ' +
+    (P1 >= 20 ? 'That\'s serious compression — Shinra is going full power.' : P1 <= 4 ? 'Low compression — barely a boost. He needs to squeeze harder.' : 'The atmosphere at P₂ = 1 isn\'t pushing back hard, so stored pressure converts directly into speed.');
+
+  drawHero(P1, A2, V2);
+}
+
+function drawHero(P1, A2, V2) {
+  const c = document.getElementById('heroCanvas');
+  if (!c) return;
+  const W = c.width, H = c.height;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, W, H);
+
+  const bodyW = W * 0.38;
+  const throatY1 = H * 0.3;
+  const throatY2 = H * 0.7;
+  const neckX = W * 0.55;
+  const footW = (A2 / 10) * H * 0.45;
+  const footTop = H / 2 - footW;
+  const footBot = H / 2 + footW;
+
+  ctx.beginPath();
+  ctx.moveTo(0, H * 0.1);
+  ctx.lineTo(bodyW, H * 0.1);
+  ctx.lineTo(neckX, throatY1);
+  ctx.lineTo(neckX, throatY2);
+  ctx.lineTo(bodyW, H * 0.9);
+  ctx.lineTo(0, H * 0.9);
+  ctx.closePath();
+  const alpha = Math.min(0.9, 0.3 + P1 / 40);
+  ctx.fillStyle = `rgba(232, 93, 36, ${alpha})`;
+  ctx.fill();
+
+  const jetLen = Math.min(W * 0.5, (V2 / 200) * W * 0.5 + W * 0.05);
+  const spread = footW * 1.4;
+  ctx.beginPath();
+  ctx.moveTo(neckX, throatY1);
+  ctx.lineTo(neckX, throatY2);
+  ctx.lineTo(neckX + jetLen, H / 2 + spread);
+  ctx.lineTo(neckX + jetLen, H / 2 - spread);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(252, 222, 90, 0.85)';
+  ctx.fill();
+
+  const now = Date.now() / 1000;
+  for (let i = 0; i < 6; i++) {
+    const t = ((now * 1.5 + i * 0.17) % 1);
+    const px = neckX + t * jetLen * 0.9;
+    const py = H / 2 + (Math.sin(i * 2.3) * spread * 0.5 * t);
+    ctx.beginPath();
+    ctx.arc(px, py, 3 * (1 - t * 0.5), 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(239, 159, 39, ${1 - t})`;
+    ctx.fill();
+  }
+
+  ctx.font = '500 12px sans-serif';
+  ctx.fillStyle = '#ffffff99';
+  ctx.textAlign = 'left';
+  ctx.fillText('P₁ = ' + P1, 10, H * 0.5 - 6);
+  ctx.fillText('inside', 10, H * 0.5 + 10);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#FCDE5A';
+  ctx.fillText('V₂ = ' + (Math.round(V2 * 10) / 10).toFixed(1), W - 8, H * 0.5 - 6);
+  ctx.fillText('exit', W - 8, H * 0.5 + 10);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ffffff66';
+  ctx.fillText('P₂ = 1 (atmosphere)', neckX + jetLen / 2, H - 8);
+}
+
+function resizeCanvas() {
+  const c = document.getElementById('heroCanvas');
+  if (!c) return;
+  c.width = c.offsetWidth * devicePixelRatio;
+  c.height = c.offsetHeight * devicePixelRatio;
+  const ctx = c.getContext('2d');
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+  update();
+}
+
+document.getElementById('p1-slider').addEventListener('input', update);
+document.getElementById('a2-slider').addEventListener('input', update);
+
+window.addEventListener('resize', resizeCanvas);
+setTimeout(resizeCanvas, 100);
+
+function loop() { update(); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+</script>
